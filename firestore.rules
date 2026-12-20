@@ -2,7 +2,25 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // P05: completa las reglas de la colección favorites y publícalas en la consola.
+    function validFavorite() {
+      let data = request.resource.data;
+      let fields = ['recipeId', 'name', 'category', 'imageURL', 'addedAt'];
+      return data.keys().hasAll(fields) && data.keys().hasOnly(fields)
+        && data.recipeId is string && data.recipeId.size() > 0 && data.recipeId.size() <= 64
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 250
+        && data.category is string && data.category.size() > 0 && data.category.size() <= 100
+        && (data.imageURL == null || (data.imageURL is string
+          && data.imageURL.size() <= 1024
+          && data.imageURL.matches('https://(www[.])?themealdb[.]com/images/media/meals/[^?# ]+')))
+        && data.addedAt is timestamp && data.addedAt == request.time;
+    }
+
+    match /favorites/{documentId} {
+      allow read: if true;
+      allow create: if validFavorite();
+      allow update, delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
