@@ -1,0 +1,10 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // P05: completa las reglas de la colección favorites y publícalas en la consola.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
